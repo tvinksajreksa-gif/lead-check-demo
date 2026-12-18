@@ -1,269 +1,573 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LeadCheck — Demo Video (30s)</title>
-<style>
-:root{
-  --bg:#060911;
-  --glass:rgba(255,255,255,.08);
-  --glass-hi:rgba(255,255,255,.15);
-  --edge:rgba(255,255,255,.24);
-  --ink:#f7f9ff;
-  --muted:#a6b3cc;
-  --accent:#7dd3fc;
-  --accent-2:#c4b5fd;
-  --ok:#34d399;
-  --warn:#fbbf24;
-  --bad:#fb7185;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;min-height:100vh;display:grid;place-items:center;
-  background:
-    radial-gradient(900px 560px at 15% 10%, rgba(125,211,252,.25), transparent 60%),
-    radial-gradient(840px 540px at 85% 15%, rgba(196,181,253,.22), transparent 60%),
-    radial-gradient(720px 520px at 50% 95%, rgba(52,211,153,.14), transparent 62%),
-    linear-gradient(180deg,#060911 0%,#0b1020 100%);
-  color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;
-  overflow:hidden;
-}
-.stage{
-  position:relative;width:min(100vw,1200px);aspect-ratio:16/9;
-  padding:48px 56px;display:flex;flex-direction:column;justify-content:center;
-  border-radius:32px;border:1px solid var(--edge);
-  background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
-  backdrop-filter:blur(28px) saturate(160%);
-  -webkit-backdrop-filter:blur(28px) saturate(160%);
-  box-shadow:0 40px 100px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25);
-  overflow:hidden;
-}
-.brand{
-  position:absolute;top:28px;left:36px;display:flex;align-items:center;gap:10px;
-  font-weight:800;font-size:20px;letter-spacing:-.02em;
-}
-.brand svg{width:32px;height:32px;border-radius:9px;box-shadow:0 6px 18px rgba(125,211,252,.3)}
-.timer-pill{
-  position:absolute;top:28px;right:36px;padding:6px 14px;border-radius:999px;
-  background:rgba(255,255,255,.08);border:1px solid var(--edge);
-  font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LeadCheck — Demo</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-strong: rgba(255, 255, 255, 0.11);
+      --border: rgba(255, 255, 255, 0.14);
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a78bfa;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --bad: #fb7185;
+    }
 
-.scene{
-  position:absolute;inset:76px 56px 96px;display:flex;flex-direction:column;
-  justify-content:center;align-items:center;text-align:center;
-  opacity:0;transform:translateY(24px) scale(.97);pointer-events:none;
-  transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1);
-}
-.scene.active{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-.pill{
-  display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
-  border:1px solid var(--edge);background:rgba(255,255,255,.08);
-  font-size:13px;font-weight:700;color:#e0f2fe;margin-bottom:18px;
-}
-.pill i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok)}
-h1{
-  margin:0 0 14px;font-size:clamp(34px,4.5vw,56px);line-height:1.06;letter-spacing:-.035em;
-  background:linear-gradient(135deg,#fff 0%,#bae6fd 55%,#ddd6fe 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-}
-p.lead{margin:0;color:var(--muted);font-size:clamp(16px,1.7vw,22px);max-width:44ch}
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
 
-.glass-card{
-  width:min(100%,860px);margin-top:26px;padding:24px 28px;border-radius:24px;
-  background:linear-gradient(145deg,var(--glass-hi),var(--glass));
-  border:1px solid var(--edge);box-shadow:0 24px 60px rgba(0,0,0,.38),inset 0 1px 0 var(--edge);
-  text-align:left;
-}
+    /* Живой фон */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      animation: float 10s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, var(--accent), transparent 70%);
+      top: -80px; left: -60px;
+    }
+    .orb-2 {
+      width: 340px; height: 340px;
+      background: radial-gradient(circle, var(--accent2), transparent 70%);
+      bottom: -90px; right: -80px;
+      animation-delay: -5s;
+    }
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 40px) scale(1.12); }
+    }
 
-/* Scene 1: Dropzone */
-.drop-mock{
-  border:2px dashed rgba(125,211,252,.55);border-radius:20px;padding:34px;text-align:center;
-  background:rgba(6,10,20,.5);
-}
-.drop-mock strong{display:block;font-size:22px;color:#fff;margin-bottom:6px}
-.drop-mock span{color:var(--muted);font-size:15px}
+    /* Основной контейнер */
+    .app {
+      position: relative;
+      z-index: 1;
+      height: 100dvh;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 18px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
 
-/* Scene 2: Gauge */
-.gauge-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
-.score-big{font-size:56px;font-weight:900;background:linear-gradient(125deg,#fff,#7dd3fc,#c4b5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-variant-numeric:tabular-nums}
-.gauge-track{height:24px;border-radius:999px;padding:3px;background:rgba(5,9,18,.8);border:1px solid var(--edge);overflow:hidden}
-.gauge-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#7dd3fc,#c4b5fd);box-shadow:0 0 24px rgba(125,211,252,.6);transition:width 1.6s cubic-bezier(.22,1,.36,1)}
-.scene.active .gauge-fill{width:76%}
-.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.chip{padding:6px 14px;border-radius:999px;font-size:14px;font-weight:700}
-.chip.ok{background:rgba(52,211,153,.16);color:var(--ok);border:1px solid rgba(52,211,153,.35)}
-.chip.warn{background:rgba(251,191,36,.16);color:var(--warn);border:1px solid rgba(251,191,36,.35)}
-.chip.bad{background:rgba(251,113,133,.18);color:var(--bad);border:1px solid rgba(251,113,133,.38)}
+    /* Верхняя панель */
+    .topbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .logo {
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #04101d;
+      font-size: 17px;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
+    }
+    .timer-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+    }
 
-/* Scene 3: Duplicates */
-.dup-item{
-  display:flex;justify-content:space-between;align-items:center;padding:14px 18px;
-  border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
-  margin-bottom:10px;font-size:16px;
-}
-.dup-item:last-child{margin-bottom:0}
-.dup-item b{color:#fff}
-.dup-item small{color:var(--muted);display:block;font-size:13px}
+    /* Прогресс-бар как в Stories */
+    .progress-segments {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .seg {
+      height: 3.5px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .seg-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
 
-/* Scene 4: Excel tabs */
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.tab-box{
-  padding:18px 14px;border-radius:16px;background:rgba(6,10,20,.6);border:1px solid var(--edge);text-align:center;
-}
-.tab-box b{display:block;font-size:17px;color:var(--accent);margin-bottom:4px}
-.tab-box span{font-size:13px;color:var(--muted)}
+    /* Сцена (центр) */
+    .stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
 
-/* Subtitle & progress */
-.subtitle{
-  position:absolute;left:50%;bottom:36px;transform:translateX(-50%);
-  padding:10px 24px;border-radius:999px;background:rgba(6,10,20,.82);
-  border:1px solid var(--edge);font-size:16px;font-weight:600;color:#fff;
-  white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;
-}
-.progress{
-  position:absolute;left:0;bottom:0;height:5px;width:0%;
-  background:linear-gradient(90deg,#38bdf8,#7dd3fc,#c4b5fd);
-  transition:width .2s linear;
-}
-.controls{
-  position:fixed;bottom:14px;right:18px;display:flex;gap:8px;opacity:.45;transition:opacity .2s;
-}
-.controls:hover{opacity:1}
-.controls button{
-  border:1px solid var(--edge);background:rgba(10,14,26,.85);color:#fff;
-  padding:6px 12px;border-radius:999px;font-size:12px;cursor:pointer;
-}
-</style>
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px 14px;
+      opacity: 0;
+      transform: translateY(20px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scene.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(26px, 7.5vw, 34px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+    .grad-text {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--muted);
+      max-width: 340px;
+      margin-bottom: 22px;
+    }
+
+    /* Стеклянные карточки */
+    .glass-card {
+      width: 100%;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      text-align: left;
+    }
+
+    /* Сцена 2: Dropzone */
+    .dropzone {
+      border: 2px dashed rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.05);
+      border-radius: 18px;
+      padding: 28px 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 14px;
+      animation: bounceIn 0.8s ease infinite alternate;
+    }
+    @keyframes bounceIn {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-6px); }
+    }
+
+    /* Сцена 3: Сканирование */
+    .scan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .scan-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .scan-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      border-radius: 999px;
+    }
+    .scene.active .scan-bar-fill {
+      animation: loadBar 3.6s ease-out forwards;
+    }
+    @keyframes loadBar {
+      0% { width: 8%; }
+      100% { width: 100%; }
+    }
+
+    .row-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .data-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      font-size: 13px;
+    }
+    .status-dot {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .st-ok { background: rgba(52, 211, 153, 0.16); color: var(--ok); }
+    .st-warn { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
+    .st-bad { background: rgba(251, 113, 133, 0.16); color: var(--bad); }
+
+    /* Сцена 4: Результаты */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Сцена 5: CTA */
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #04101d;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Нижняя панель управления */
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding-top: 4px;
+    }
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ctrl-btn:active { transform: scale(0.96); }
+  </style>
 </head>
 <body>
-<div class="stage">
-  <div class="brand">
-    <svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#c4b5fd"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#08101d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    LeadCheck
+  <div class="bg-glow">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
   </div>
-  <div class="timer-pill" id="timer">00:00 / 00:30</div>
 
-  <!-- 0–5s -->
-  <section class="scene active" data-start="0" data-end="5" data-sub="Перевіряйте CSV-базу до запуску — без завантаження на сервер">
-    <div class="pill"><i></i>Локальний аудит у браузері</div>
-    <h1>Аудит CSV без зливу бази</h1>
-    <div class="glass-card">
-      <div class="drop-mock">
-        <strong>Перетягніть CSV-файл сюди</strong>
-        <span>sample-leads-ua.csv · Прямо у вашому браузері</span>
+  <div class="app">
+    <!-- Верхняя шапка и прогресс -->
+    <div class="topbar">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">✓</div>
+          <span>LeadCheck</span>
+        </div>
+        <div class="timer-pill" id="timer">00:00 / 00:25</div>
+      </div>
+      <div class="progress-segments">
+        <div class="seg"><div class="seg-fill" id="seg-0"></div></div>
+        <div class="seg"><div class="seg-fill" id="seg-1"></div></div>
+        <div class="seg"><div class="seg-fill" id="seg-2"></div></div>
+        <div class="seg"><div class="seg-fill" id="seg-3"></div></div>
+        <div class="seg"><div class="seg-fill" id="seg-4"></div></div>
       </div>
     </div>
-  </section>
 
-  <!-- 5–12s -->
-  <section class="scene" data-start="5" data-end="12" data-sub="LeadCheck одразу ловить пропуски, биті +380 та одруківки в поштах">
-    <div class="pill"><i></i>Пресет: Україна (+380)</div>
-    <h1>Миттєва перевірка контактів</h1>
-    <div class="glass-card">
-      <div class="gauge-head">
-        <div class="score-big">76%</div>
-        <div class="pill" style="margin:0">Добра повнота</div>
-      </div>
-      <div class="gauge-track"><div class="gauge-fill"></div></div>
-      <div class="chips">
-        <span class="chip ok">+380 67 412 88 90</span>
-        <span class="chip bad">093-111 · невірний формат</span>
-        <span class="chip warn">Одруківка? gmial.com → gmail.com</span>
-        <span class="chip warn">sales@ukr.net</span>
-      </div>
+    <!-- Экраны презентации -->
+    <div class="stage">
+      <!-- Сцена 1: Хук -->
+      <section class="scene active" data-index="0">
+        <div class="badge">⚡ B2B-інструмент</div>
+        <h1>Не зливайте бюджет на <span class="grad-text">мертві ліди</span></h1>
+        <p class="subtitle">Перевіряйте CSV-базу компаній до запуску розсилки — миттєво та прямо у вашому браузері.</p>
+        <div class="glass-card" style="text-align:center;">
+          <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Середні втрати без перевірки</div>
+          <div style="font-size:28px; font-weight:800; color:var(--bad);">−34% бюджету</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">дублі, невалідні email та порожні домени</div>
+        </div>
+      </section>
+
+      <!-- Сцена 2: Загрузка -->
+      <section class="scene" data-index="1">
+        <div class="badge">Крок 1 • Завантаження</div>
+        <h1>Просто перетягніть <span class="grad-text">CSV-файл</span></h1>
+        <p class="subtitle">Ніякої реєстрації та серверів. Ваші дані нікуди не передаються.</p>
+        <div class="glass-card">
+          <div class="dropzone">
+            <div style="font-size:32px; margin-bottom:8px;">📄</div>
+            <div style="font-weight:700; font-size:15px;">Перетягніть базу сюди</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Підтримуються CSV / Excel-вигрузки</div>
+            <div class="file-chip">
+              <span style="color:var(--ok);">●</span> sample-leads-ua.csv (1 240)
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Сцена 3: Сканирование -->
+      <section class="scene" data-index="2">
+        <div class="badge">Крок 2 • Валідація</div>
+        <h1>Розумна перевірка за <span class="grad-text">секунди</span></h1>
+        <p class="subtitle">Автоматично знаходимо дублікати, биті адреси та підозрілі записи.</p>
+        <div class="glass-card">
+          <div class="scan-header">
+            <span style="font-weight:600;">Аналіз контактів…</span>
+            <span style="color:var(--accent); font-weight:700;">1 240 рядків</span>
+          </div>
+          <div class="scan-bar-bg">
+            <div class="scan-bar-fill"></div>
+          </div>
+          <div class="row-list">
+            <div class="data-row">
+              <span>office@nova-tech.ua</span>
+              <span class="status-dot st-ok">Чистий</span>
+            </div>
+            <div class="data-row">
+              <span>info@old-shop.com.ua</span>
+              <span class="status-dot st-warn">Дублікат</span>
+            </div>
+            <div class="data-row">
+              <span>sales@gmal.con</span>
+              <span class="status-dot st-bad">Помилка</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Сцена 4: Результат -->
+      <section class="scene" data-index="3">
+        <div class="badge">Крок 3 • Готово</div>
+        <h1>Ваша база <span class="grad-text">ідеально чиста</span></h1>
+        <p class="subtitle">Завантажуйте готовий файл і запускайте продажі з максимальною доставлюваністю.</p>
+        <div class="glass-card">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-num" style="color:var(--ok);">918</span>
+              <span class="stat-lbl">Валідні</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num" style="color:var(--warn);">194</span>
+              <span class="stat-lbl">Дублі</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num" style="color:var(--bad);">128</span>
+              <span class="stat-lbl">Биті</span>
+            </div>
+          </div>
+          <div class="data-row" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3);">
+            <span style="font-weight:600; color:var(--ok);">✓ clean-leads-ready.csv</span>
+            <span style="font-size:12px; color:var(--ink);">Готово</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Сцена 5: Финал / CTA -->
+      <section class="scene" data-index="4">
+        <div class="badge">🚀 Спробуйте зараз</div>
+        <h1>Більше відповідей. <span class="grad-text">Менше втрат.</span></h1>
+        <p class="subtitle">LeadCheck — швидка перевірка B2B-баз без зайвої рутини та зливу бюджету.</p>
+        <div class="glass-card" style="text-align:center;">
+          <div style="font-size:14px; font-weight:600; margin-bottom:14px;">Працює миттєво • Безпечно • Безкоштовне демо</div>
+          <a href="https://tvinksajreksa-gif.github.io/lead-check-demo/" class="cta-btn">Запустити LeadCheck →</a>
+        </div>
+      </section>
     </div>
-  </section>
 
-  <!-- 12–21s -->
-  <section class="scene" data-start="12" data-end="21" data-sub="Прибирає ТОВ, ФОП і ПП — знаходить дублі, записані по-різному">
-    <div class="pill"><i></i>Розумний пошук дублів</div>
-    <h1>Дублікати ТОВ / ФОП / ПП</h1>
-    <div class="glass-card">
-      <div class="dup-item">
-        <div><b>карпати логістик</b><small>ПП "Карпати Логістик" + ТОВ Карпати Логістик</small></div>
-        <span class="chip warn">Рядки: 3, 4</span>
-      </div>
-      <div class="dup-item">
-        <div><b>380674128890</b><small>+380 67 412 88 90 + 0674128890</small></div>
-        <span class="chip warn">Рядки: 1, 2</span>
-      </div>
-      <div class="dup-item">
-        <div><b>novahvylya.ua</b><small>https://novahvylya.ua + novahvylya.ua</small></div>
-        <span class="chip warn">Рядки: 1, 2</span>
-      </div>
+    <!-- Управление -->
+    <div class="controls">
+      <button class="ctrl-btn" id="restartBtn">↻ Спочатку</button>
+      <button class="ctrl-btn" id="pauseBtn">❚❚ Пауза</button>
     </div>
-  </section>
+  </div>
 
-  <!-- 21–27s -->
-  <section class="scene" data-start="21" data-end="27" data-sub="Один клік — готовий .xlsx зі збереженням усіх вихідних колонок">
-    <div class="pill"><i></i>Експорт у 1 клік</div>
-    <h1>Готовий Excel (.xlsx)</h1>
-    <div class="glass-card">
-      <div class="tabs">
-        <div class="tab-box"><b>Summary</b><span>Зведена статистика</span></div>
-        <div class="tab-box"><b>Audit</b><span>Усі колонки + статуси</span></div>
-        <div class="tab-box"><b>Clean</b><span>Лише чисті ліди</span></div>
-        <div class="tab-box"><b>Duplicates</b><span>Групи дублікатів</span></div>
-      </div>
-    </div>
-  </section>
+  <script>
+    const scenes = Array.from(document.querySelectorAll('.scene'));
+    const segFills = Array.from(document.querySelectorAll('.seg-fill'));
+    const timerEl = document.getElementById('timer');
+    const restartBtn = document.getElementById('restartBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
 
-  <!-- 27–30s -->
-  <section class="scene" data-start="27" data-end="30" data-sub="Спробуйте безкоштовно на своєму файлі — LeadCheck">
-    <div class="pill"><i></i>Безкоштовний старт</div>
-    <h1>LeadCheck</h1>
-    <p class="lead">Спробуйте на своєму CSV за 30 секунд. Посилання — в описі.</p>
-  </section>
+    const sceneDuration = 5000; // 5 секунд на слайд
+    const totalDuration = scenes.length * sceneDuration; // 25 секунд
 
-  <div class="subtitle" id="sub">Перевіряйте CSV-базу до запуску — без завантаження на сервер</div>
-  <div class="progress" id="progress"></div>
-</div>
+    let elapsed = 0;
+    let lastTime = performance.now();
+    let paused = false;
 
-<div class="controls">
-  <button id="restart" type="button">↻ Спочатку</button>
-  <button id="pause" type="button">⏸ Пауза</button>
-</div>
-
-<script>
-(function(){
-  var DURATION = 30;
-  var scenes = Array.prototype.slice.call(document.querySelectorAll(".scene"));
-  var subEl = document.getElementById("sub");
-  var timerEl = document.getElementById("timer");
-  var progEl = document.getElementById("progress");
-  var elapsed = 0, paused = false, last = performance.now();
-
-  function fmt(s){
-    var n = Math.min(DURATION, Math.floor(s));
-    return "00:" + (n < 10 ? "0" + n : n) + " / 00:30";
-  }
-  function tick(now){
-    if(!paused){
-      elapsed += (now - last) / 1000;
-      if(elapsed >= DURATION) elapsed = 0;
+    function formatTime(ms) {
+      const s = Math.floor(ms / 1000);
+      return '00:' + String(s).padStart(2, '0');
     }
-    last = now;
-    progEl.style.width = (elapsed / DURATION * 100) + "%";
-    timerEl.textContent = fmt(elapsed);
-    scenes.forEach(function(sc){
-      var s = +sc.getAttribute("data-start"), e = +sc.getAttribute("data-end");
-      var on = elapsed >= s && elapsed < e;
-      sc.classList.toggle("active", on);
-      if(on) subEl.textContent = sc.getAttribute("data-sub");
+
+    function updateUI() {
+      const currentScene = Math.min(Math.floor(elapsed / sceneDuration), scenes.length - 1);
+      scenes.forEach((el, idx) => {
+        el.classList.toggle('active', idx === currentScene);
+      });
+
+      segFills.forEach((fill, idx) => {
+        if (idx < currentScene) {
+          fill.style.width = '100%';
+        } else if (idx === currentScene) {
+          const pct = ((elapsed - idx * sceneDuration) / sceneDuration) * 100;
+          fill.style.width = Math.min(100, Math.max(0, pct)) + '%';
+        } else {
+          fill.style.width = '0%';
+        }
+      });
+
+      timerEl.textContent = `${formatTime(elapsed)} / ${formatTime(totalDuration)}`;
+    }
+
+    function loop(now) {
+      const dt = now - lastTime;
+      lastTime = now;
+
+      if (!paused) {
+        elapsed += dt;
+        if (elapsed >= totalDuration) {
+          elapsed = 0; // бесконечный повтор для записи экрана
+        }
+        updateUI();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    restartBtn.addEventListener('click', () => {
+      elapsed = 0;
+      lastTime = performance.now();
+      paused = false;
+      pauseBtn.textContent = '❚❚ Пауза';
+      updateUI();
     });
-    requestAnimationFrame(tick);
-  }
-  document.getElementById("restart").addEventListener("click", function(){ elapsed = 0; paused = false; });
-  document.getElementById("pause").addEventListener("click", function(e){
-    paused = !paused;
-    e.target.textContent = paused ? "▶ Далі" : "⏸ Пауза";
-  });
-  requestAnimationFrame(tick);
-})();
-</script>
+
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      lastTime = performance.now();
+      pauseBtn.textContent = paused ? '▶ Продовжити' : '❚❚ Пауза';
+    });
+
+    updateUI();
+    requestAnimationFrame(loop);
+  </script>
 </body>
 </html>
