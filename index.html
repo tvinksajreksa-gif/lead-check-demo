@@ -1,573 +1,379 @@
-<!DOCTYPE html>
-<html lang="uk">
+<!doctype html>
+<html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LeadCheck — Demo</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>СТЕНА ПОЗОРА v1998 — ВПИШИ СЕБЯ ЗА 1$</title>
   <style>
     :root {
-      --bg: #050811;
-      --glass: rgba(255, 255, 255, 0.06);
-      --glass-strong: rgba(255, 255, 255, 0.11);
-      --border: rgba(255, 255, 255, 0.14);
-      --ink: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent2: #a78bfa;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --bad: #fb7185;
+      --bg1: #0a0018;
+      --bg2: #1f0036;
+      --neon: #00ff66;
+      --pink: #ff00cc;
+      --yellow: #ffee00;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
 
-    html, body {
-      height: 100%;
-      width: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Живой фон */
-    .bg-glow {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(80px);
-      opacity: 0.45;
-      animation: float 10s ease-in-out infinite alternate;
-    }
-    .orb-1 {
-      width: 320px; height: 320px;
-      background: radial-gradient(circle, var(--accent), transparent 70%);
-      top: -80px; left: -60px;
-    }
-    .orb-2 {
-      width: 340px; height: 340px;
-      background: radial-gradient(circle, var(--accent2), transparent 70%);
-      bottom: -90px; right: -80px;
-      animation-delay: -5s;
-    }
-    @keyframes float {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(30px, 40px) scale(1.12); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Comic Sans MS", "Trebuchet MS", sans-serif;
+      color: #fff;
+      background:
+        repeating-conic-gradient(var(--bg1) 0% 25%, var(--bg2) 0% 50%) 0 / 36px 36px;
+      overflow-x: hidden;
+      padding: 16px;
     }
 
-    /* Основной контейнер */
-    .app {
-      position: relative;
-      z-index: 1;
-      height: 100dvh;
-      width: 100%;
-      max-width: 480px;
+    .wrap {
+      max-width: 780px;
       margin: 0 auto;
-      padding: 18px 16px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
     }
 
-    /* Верхняя панель */
-    .topbar {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 18px;
-      letter-spacing: -0.02em;
-    }
-    .logo {
-      width: 32px; height: 32px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      color: #04101d;
-      font-size: 17px;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
-    }
-    .timer-pill {
-      font-variant-numeric: tabular-nums;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink);
-      background: var(--glass-strong);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      backdrop-filter: blur(12px);
-    }
-
-    /* Прогресс-бар как в Stories */
-    .progress-segments {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-    }
-    .seg {
-      height: 3.5px;
-      background: rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
+    .marquee-box {
+      background: #000;
+      border: 4px ridge var(--yellow);
+      color: var(--neon);
+      font-weight: bold;
+      padding: 8px 0;
       overflow: hidden;
-    }
-    .seg-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      border-radius: 999px;
-      transition: width 0.1s linear;
-    }
-
-    /* Сцена (центр) */
-    .stage {
-      flex: 1;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
-    }
-
-    .scene {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 20px 14px;
-      opacity: 0;
-      transform: translateY(20px) scale(0.96);
-      pointer-events: none;
-      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .scene.active {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 6px 12px;
-      border-radius: 999px;
+      white-space: nowrap;
       margin-bottom: 16px;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    .marquee-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: scroll 12s linear infinite;
+    }
+
+    @keyframes scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .header {
+      text-align: center;
+      padding: 18px;
+      background: rgba(0, 0, 0, 0.85);
+      border: 6px outset var(--pink);
+      box-shadow: 0 0 24px rgba(255, 0, 204, 0.45);
+      margin-bottom: 18px;
     }
 
     h1 {
-      font-size: clamp(26px, 7.5vw, 34px);
-      line-height: 1.15;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      margin-bottom: 12px;
-    }
-    .grad-text {
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      margin: 0 0 8px;
+      font-size: clamp(28px, 6vw, 46px);
+      color: var(--yellow);
+      text-shadow: 3px 3px 0 var(--pink), -2px -2px 0 var(--neon);
+      line-height: 1.05;
     }
 
-    .subtitle {
+    .sub {
+      margin: 0;
       font-size: 15px;
-      line-height: 1.45;
-      color: var(--muted);
-      max-width: 340px;
-      margin-bottom: 22px;
+      color: #ddd;
     }
 
-    /* Стеклянные карточки */
-    .glass-card {
-      width: 100%;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px;
-      backdrop-filter: blur(20px);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
-      text-align: left;
+    .panel {
+      background: #111;
+      border: 5px groove var(--neon);
+      padding: 16px;
+      margin-bottom: 18px;
     }
 
-    /* Сцена 2: Dropzone */
-    .dropzone {
-      border: 2px dashed rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.05);
-      border-radius: 18px;
-      padding: 28px 16px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .file-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-top: 14px;
-      animation: bounceIn 0.8s ease infinite alternate;
-    }
-    @keyframes bounceIn {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(-6px); }
-    }
-
-    /* Сцена 3: Сканирование */
-    .scan-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
       margin-bottom: 10px;
     }
-    .scan-bar-bg {
+
+    @media (max-width: 560px) {
+      .row { grid-template-columns: 1fr; }
+    }
+
+    input, select {
       width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
-    .scan-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--ok));
-      border-radius: 999px;
-    }
-    .scene.active .scan-bar-fill {
-      animation: loadBar 3.6s ease-out forwards;
-    }
-    @keyframes loadBar {
-      0% { width: 8%; }
-      100% { width: 100%; }
-    }
-
-    .row-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .data-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      font-size: 13px;
-    }
-    .status-dot {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 999px;
-    }
-    .st-ok { background: rgba(52, 211, 153, 0.16); color: var(--ok); }
-    .st-warn { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
-    .st-bad { background: rgba(251, 113, 133, 0.16); color: var(--bad); }
-
-    /* Сцена 4: Результаты */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .stat-box {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 6px;
-      text-align: center;
-    }
-    .stat-num {
-      font-size: 22px;
-      font-weight: 800;
-      display: block;
-      margin-bottom: 2px;
-    }
-    .stat-lbl {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    /* Сцена 5: CTA */
-    .cta-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      padding: 15px 20px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #04101d;
-      font-weight: 800;
+      padding: 12px;
       font-size: 15px;
-      text-decoration: none;
-      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35);
+      font-family: inherit;
+      background: #000;
+      color: var(--neon);
+      border: 3px inset var(--yellow);
+      outline: none;
     }
 
-    /* Нижняя панель управления */
-    .controls {
+    input::placeholder { color: #5c9973; }
+
+    .actions {
       display: flex;
-      justify-content: center;
+      flex-wrap: wrap;
       gap: 10px;
-      padding-top: 4px;
-    }
-    .ctrl-btn {
-      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: var(--glass-strong);
-      border: 1px solid var(--border);
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 10px 18px;
-      border-radius: 999px;
-      cursor: pointer;
-      backdrop-filter: blur(12px);
-      -webkit-tap-highlight-color: transparent;
+      position: relative;
+      min-height: 58px;
     }
-    .ctrl-btn:active { transform: scale(0.96); }
+
+    .btn {
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 16px;
+      padding: 12px 18px;
+      cursor: pointer;
+      border: 4px outset #fff;
+      transition: transform 0.12s ease;
+    }
+
+    .btn-pay {
+      background: var(--neon);
+      color: #000;
+      border-color: var(--yellow);
+    }
+
+    .btn-pay:hover { filter: brightness(1.1); }
+
+    .btn-free {
+      background: var(--pink);
+      color: #fff;
+      border-color: #ff99ee;
+      position: relative;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--yellow);
+      min-height: 20px;
+    }
+
+    .wall-title {
+      text-align: center;
+      margin: 8px 0 12px;
+      font-size: 20px;
+      color: var(--neon);
+      text-transform: uppercase;
+    }
+
+    .wall {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .note {
+      padding: 12px;
+      color: #000;
+      border: 4px outset #fff;
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.85);
+      word-break: break-word;
+      animation: pop 0.25s ease-out;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.7) rotate(-8deg); opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .note .nick {
+      font-weight: bold;
+      font-size: 15px;
+      margin-bottom: 6px;
+      text-decoration: underline;
+    }
+
+    .note .msg {
+      font-size: 14px;
+      line-height: 1.3;
+    }
+
+    .note .price {
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: bold;
+      opacity: 0.8;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #aaa;
+      padding: 12px 0 24px;
+    }
+
+    .donate-link {
+      color: var(--yellow);
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
-  <div class="bg-glow">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-  </div>
-
-  <div class="app">
-    <!-- Верхняя шапка и прогресс -->
-    <div class="topbar">
-      <div class="header-row">
-        <div class="brand">
-          <div class="logo">✓</div>
-          <span>LeadCheck</span>
-        </div>
-        <div class="timer-pill" id="timer">00:00 / 00:25</div>
-      </div>
-      <div class="progress-segments">
-        <div class="seg"><div class="seg-fill" id="seg-0"></div></div>
-        <div class="seg"><div class="seg-fill" id="seg-1"></div></div>
-        <div class="seg"><div class="seg-fill" id="seg-2"></div></div>
-        <div class="seg"><div class="seg-fill" id="seg-3"></div></div>
-        <div class="seg"><div class="seg-fill" id="seg-4"></div></div>
+  <div class="wrap">
+    <div class="marquee-box">
+      <div class="marquee-text">
+        ★ ВПИШИ СЕБЯ В ИСТОРИЮ ИНТЕРНЕТА ★ ПОВЕСЬ СВОЙ НИК НА СТЕНУ ПОЗОРА ★ БЕСПЛАТНО НЕЛЬЗЯ (ПОПРОБУЙ ПОЙМАЙ КНОПКУ) ★ СКОРО ЗДЕСЬ БУДЕТ 1 000 000 ПИКСЕЛЕЙ ★
       </div>
     </div>
 
-    <!-- Экраны презентации -->
-    <div class="stage">
-      <!-- Сцена 1: Хук -->
-      <section class="scene active" data-index="0">
-        <div class="badge">⚡ B2B-інструмент</div>
-        <h1>Не зливайте бюджет на <span class="grad-text">мертві ліди</span></h1>
-        <p class="subtitle">Перевіряйте CSV-базу компаній до запуску розсилки — миттєво та прямо у вашому браузері.</p>
-        <div class="glass-card" style="text-align:center;">
-          <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Середні втрати без перевірки</div>
-          <div style="font-size:28px; font-weight:800; color:var(--bad);">−34% бюджету</div>
-          <div style="font-size:12px; color:var(--muted); margin-top:4px;">дублі, невалідні email та порожні домени</div>
-        </div>
-      </section>
-
-      <!-- Сцена 2: Загрузка -->
-      <section class="scene" data-index="1">
-        <div class="badge">Крок 1 • Завантаження</div>
-        <h1>Просто перетягніть <span class="grad-text">CSV-файл</span></h1>
-        <p class="subtitle">Ніякої реєстрації та серверів. Ваші дані нікуди не передаються.</p>
-        <div class="glass-card">
-          <div class="dropzone">
-            <div style="font-size:32px; margin-bottom:8px;">📄</div>
-            <div style="font-weight:700; font-size:15px;">Перетягніть базу сюди</div>
-            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Підтримуються CSV / Excel-вигрузки</div>
-            <div class="file-chip">
-              <span style="color:var(--ok);">●</span> sample-leads-ua.csv (1 240)
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Сцена 3: Сканирование -->
-      <section class="scene" data-index="2">
-        <div class="badge">Крок 2 • Валідація</div>
-        <h1>Розумна перевірка за <span class="grad-text">секунди</span></h1>
-        <p class="subtitle">Автоматично знаходимо дублікати, биті адреси та підозрілі записи.</p>
-        <div class="glass-card">
-          <div class="scan-header">
-            <span style="font-weight:600;">Аналіз контактів…</span>
-            <span style="color:var(--accent); font-weight:700;">1 240 рядків</span>
-          </div>
-          <div class="scan-bar-bg">
-            <div class="scan-bar-fill"></div>
-          </div>
-          <div class="row-list">
-            <div class="data-row">
-              <span>office@nova-tech.ua</span>
-              <span class="status-dot st-ok">Чистий</span>
-            </div>
-            <div class="data-row">
-              <span>info@old-shop.com.ua</span>
-              <span class="status-dot st-warn">Дублікат</span>
-            </div>
-            <div class="data-row">
-              <span>sales@gmal.con</span>
-              <span class="status-dot st-bad">Помилка</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Сцена 4: Результат -->
-      <section class="scene" data-index="3">
-        <div class="badge">Крок 3 • Готово</div>
-        <h1>Ваша база <span class="grad-text">ідеально чиста</span></h1>
-        <p class="subtitle">Завантажуйте готовий файл і запускайте продажі з максимальною доставлюваністю.</p>
-        <div class="glass-card">
-          <div class="stats-grid">
-            <div class="stat-box">
-              <span class="stat-num" style="color:var(--ok);">918</span>
-              <span class="stat-lbl">Валідні</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-num" style="color:var(--warn);">194</span>
-              <span class="stat-lbl">Дублі</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-num" style="color:var(--bad);">128</span>
-              <span class="stat-lbl">Биті</span>
-            </div>
-          </div>
-          <div class="data-row" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.3);">
-            <span style="font-weight:600; color:var(--ok);">✓ clean-leads-ready.csv</span>
-            <span style="font-size:12px; color:var(--ink);">Готово</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Сцена 5: Финал / CTA -->
-      <section class="scene" data-index="4">
-        <div class="badge">🚀 Спробуйте зараз</div>
-        <h1>Більше відповідей. <span class="grad-text">Менше втрат.</span></h1>
-        <p class="subtitle">LeadCheck — швидка перевірка B2B-баз без зайвої рутини та зливу бюджету.</p>
-        <div class="glass-card" style="text-align:center;">
-          <div style="font-size:14px; font-weight:600; margin-bottom:14px;">Працює миттєво • Безпечно • Безкоштовне демо</div>
-          <a href="https://tvinksajreksa-gif.github.io/lead-check-demo/" class="cta-btn">Запустити LeadCheck →</a>
-        </div>
-      </section>
+    <div class="header">
+      <h1>СТЕНА ПОЗОРА v1998</h1>
+      <p class="sub">Оставь след в интернете, пока сайт не сгорел от стыда. Повешено записей: <b id="counter">4</b></p>
     </div>
 
-    <!-- Управление -->
-    <div class="controls">
-      <button class="ctrl-btn" id="restartBtn">↻ Спочатку</button>
-      <button class="ctrl-btn" id="pauseBtn">❚❚ Пауза</button>
+    <div class="panel">
+      <div class="row">
+        <input id="nick" maxlength="24" placeholder="Твой ник (напр. Лёха_2007)" />
+        <input id="msg" maxlength="80" placeholder="Твой текст на стену" />
+      </div>
+      <div class="row">
+        <select id="color">
+          <option value="#ffee00">Стикер: Ядерно-жёлтый</option>
+          <option value="#00ff66">Стикер: Кислотно-зелёный</option>
+          <option value="#ff66cc">Стикер: Розовый кринж</option>
+          <option value="#00e5ff">Стикер: Голубой экран смерти</option>
+          <option value="#ff9900">Стикер: Апельсин</option>
+        </select>
+        <select id="tier">
+          <option value="1$ (эконом)">Тариф: 1$ — просто повисеть</option>
+          <option value="5$ (уважаемый)">Тариф: 5$ — большой позор</option>
+          <option value="99$ (легенда)">Тариф: 99$ — я купил интернет</option>
+        </select>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-pay" id="payBtn">Повесить на стену (я оплатил)</button>
+        <button class="btn btn-free" id="freeBtn">Повесить БЕСПЛАТНО</button>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="wall-title">↓ Уже на стене ↓</div>
+    <div class="wall" id="wall"></div>
+
+    <div class="footer">
+      Реальный донат автору на кофе:
+      <a class="donate-link" href="https://example.com" target="_blank" rel="noopener">ЗАДОНАТИТЬ 1$</a>
+      (замени ссылку в коде)
     </div>
   </div>
 
   <script>
-    const scenes = Array.from(document.querySelectorAll('.scene'));
-    const segFills = Array.from(document.querySelectorAll('.seg-fill'));
-    const timerEl = document.getElementById('timer');
-    const restartBtn = document.getElementById('restartBtn');
-    const pauseBtn = document.getElementById('pauseBtn');
+    const STORAGE_KEY = "shame_wall_v1998";
+    const defaultNotes = [
+      { nick: "Аноним_3000", msg: "Я нажал на бесплатную кнопку 17 раз", color: "#ffee00", tier: "1$ (эконом)", rot: -3 },
+      { nick: "Программист", msg: "Удалил прод и пришёл сюда", color: "#00ff66", tier: "5$ (уважаемый)", rot: 2 },
+      { nick: "Тётя_Зина", msg: "Верните мой 2007-й", color: "#ff66cc", tier: "1$ (эконом)", rot: -2 },
+      { nick: "Кот_Василий", msg: "Я просто прошёлся по клавиатуре фывапрол", color: "#00e5ff", tier: "99$ (легенда)", rot: 4 }
+    ];
 
-    const sceneDuration = 5000; // 5 секунд на слайд
-    const totalDuration = scenes.length * sceneDuration; // 25 секунд
+    const escapePhrases = [
+      "Бесплатно? Лови!",
+      "Не сегодня, дружище",
+      "Кнопка уволилась",
+      "Ошибка 418: я чайник",
+      "Сначала донат на дошик",
+      "Почти поймал!"
+    ];
 
-    let elapsed = 0;
-    let lastTime = performance.now();
-    let paused = false;
+    const wallEl = document.getElementById("wall");
+    const counterEl = document.getElementById("counter");
+    const statusEl = document.getElementById("status");
+    const freeBtn = document.getElementById("freeBtn");
+    const payBtn = document.getElementById("payBtn");
 
-    function formatTime(ms) {
-      const s = Math.floor(ms / 1000);
-      return '00:' + String(s).padStart(2, '0');
+    function beep(freq = 520, dur = 0.08, type = "square") {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = 0.06;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
     }
 
-    function updateUI() {
-      const currentScene = Math.min(Math.floor(elapsed / sceneDuration), scenes.length - 1);
-      scenes.forEach((el, idx) => {
-        el.classList.toggle('active', idx === currentScene);
-      });
-
-      segFills.forEach((fill, idx) => {
-        if (idx < currentScene) {
-          fill.style.width = '100%';
-        } else if (idx === currentScene) {
-          const pct = ((elapsed - idx * sceneDuration) / sceneDuration) * 100;
-          fill.style.width = Math.min(100, Math.max(0, pct)) + '%';
-        } else {
-          fill.style.width = '0%';
-        }
-      });
-
-      timerEl.textContent = `${formatTime(elapsed)} / ${formatTime(totalDuration)}`;
-    }
-
-    function loop(now) {
-      const dt = now - lastTime;
-      lastTime = now;
-
-      if (!paused) {
-        elapsed += dt;
-        if (elapsed >= totalDuration) {
-          elapsed = 0; // бесконечный повтор для записи экрана
-        }
-        updateUI();
+    function loadNotes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : defaultNotes;
+      } catch {
+        return defaultNotes;
       }
-      requestAnimationFrame(loop);
     }
 
-    restartBtn.addEventListener('click', () => {
-      elapsed = 0;
-      lastTime = performance.now();
-      paused = false;
-      pauseBtn.textContent = '❚❚ Пауза';
-      updateUI();
+    function saveNotes(notes) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+    }
+
+    function render(notes) {
+      wallEl.innerHTML = "";
+      notes.forEach((n) => {
+        const card = document.createElement("div");
+        card.className = "note";
+        card.style.background = n.color;
+        card.style.transform = `rotate(${n.rot}deg)`;
+
+        const nick = document.createElement("div");
+        nick.className = "nick";
+        nick.textContent = n.nick;
+
+        const msg = document.createElement("div");
+        msg.className = "msg";
+        msg.textContent = n.msg;
+
+        const price = document.createElement("div");
+        price.className = "price";
+        price.textContent = `Тариф: ${n.tier}`;
+
+        card.append(nick, msg, price);
+        wallEl.appendChild(card);
+      });
+      counterEl.textContent = notes.length;
+    }
+
+    let notes = loadNotes();
+    render(notes);
+
+    let escapes = 0;
+    function runAway() {
+      const x = (Math.random() - 0.5) * 260;
+      const y = (Math.random() - 0.5) * 140;
+      const r = (Math.random() - 0.5) * 25;
+      freeBtn.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`;
+      freeBtn.textContent = escapePhrases[escapes % escapePhrases.length];
+      statusEl.textContent = `Попыток поймать халяву: ${++escapes}`;
+      beep(240 + Math.random() * 200, 0.06, "sawtooth");
+    }
+
+    freeBtn.addEventListener("mouseenter", runAway);
+    freeBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      runAway();
     });
 
-    pauseBtn.addEventListener('click', () => {
-      paused = !paused;
-      lastTime = performance.now();
-      pauseBtn.textContent = paused ? '▶ Продовжити' : '❚❚ Пауза';
-    });
+    payBtn.addEventListener("click", () => {
+      const nick = document.getElementById("nick").value.trim() || "Без_Ника";
+      const msg = document.getElementById("msg").value.trim() || "Я просто нажал кнопку";
+      const color = document.getElementById("color").value;
+      const tier = document.getElementById("tier").value;
+      const rot = +(Math.random() * 8 - 4).toFixed(1);
 
-    updateUI();
-    requestAnimationFrame(loop);
+      notes.unshift({ nick, msg, color, tier, rot });
+      saveNotes(notes);
+      render(notes);
+
+      document.getElementById("msg").value = "";
+      statusEl.textContent = `Готово! «${nick}» официально на Стене Позора.`;
+      beep(780, 0.12, "square");
+    });
   </script>
 </body>
 </html>
